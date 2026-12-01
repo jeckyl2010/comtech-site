@@ -410,6 +410,8 @@ a:hover { color: var(--signal-deep); }
 .legal a { display: inline-flex; align-items: center; min-height: 44px; }
 .legal-links { display: inline-flex; gap: 20px; }
 .night .legal a { color: var(--night-text-2); }
+.legal-note { flex: 0 0 100%; margin: 0; font-size: 13px; line-height: 1.5; }
+.legal .legal-note a { display: inline; min-height: 0; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ─── Responsive ─── */
 @media (max-width: 900px) {
