@@ -1,82 +1,128 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import Mark from '../components/Mark.astro';
-import Ladder from '../components/Ladder.astro';
+import Still from '../components/Still.astro';
+import Ways from '../components/Ways.astro';
+import portrait from '../assets/portrait.jpg';
+import about from '../data/about.json';
 import { getEntry } from 'astro:content';
 
-const janus = (await getEntry('testimonials', 'janus-toth'))!.data;
+const client = async (id: string) => (await getEntry('clients', id))!.data;
+const voice = async (id: string) => (await getEntry('testimonials', id))!.data;
+const janus = await voice('janus-toth');
+const mads = await voice('mads-jaeger');
+const morten = await voice('morten-foltmar');
+const arne = await voice('arne-beck');
+
+// The stops of the 3D model, in the same order as `stops` in src/model/stage.ts.
+const beats: { view: string; id?: string; title?: string; client?: { name: string; years: string }; text?: string; voice?: { words: string; name: string } }[] = [
+  { view: 'mark' },
+  { view: 'line', id: 'novo-nordisk', title: 'AI in pharmaceutical production', client: await client('novo-nordisk'), text: 'Computer vision on production lines, where the cameras also covered people at work. We built it to GxP and GDPR, and to the EU AI Act from its early drafts.' },
+  { view: 'crossing', title: 'Frequent delivery, controlled deployment', text: 'The factory network has no connection to the internet. We tested, validated, and documented each new version, and delivered it to the factory. Deployment was a separate step, because it can affect production. We delivered often, and we deployed in alignment with production, to ensure control, compliance, and low downtime.' },
+  { view: 'factory', title: 'Security updates without delay', text: 'Cybersecurity was part of the architecture. We could detect a vulnerability immediately, correct it, validate the correction, and deliver the update, ready for deployment.' },
+  { view: 'world', title: 'Designed to scale worldwide', text: 'The architecture was designed to scale to factories worldwide. I was technical lead and architect across four product teams, the vendors, and internal IT.', voice: { words: 'Somehow, everyone came out the other side on board with the plan.', name: janus.name } },
+  { view: 'registers', id: 'klimadatastyrelsen', title: 'An independent audit', client: await client('klimadatastyrelsen'), text: 'I audited a software documentation delivery as an independent third party. The audit covered security, quality assurance, SDLC, operations, and compliance. The model shows public registers that share data through one platform.' },
+  { view: 'court', id: 'domstole', title: 'Appointed by the court', client: await client('domstole'), text: 'I was the independent software expert on a panel of five. The case was a commercial dispute between a public-sector customer and a software vendor. It was a single appointment. In the model, the lit chair is mine.' },
+  { view: 'insurer', id: 'rsa-codan', title: 'A new insurance platform', client: await client('rsa-codan'), text: 'I was solution and software architect on a new insurance platform. I also worked on moving the claims domain to an external platform.', voice: { words: mads.excerpt, name: mads.name } },
+  { view: 'banks', id: 'sdc', title: 'Digital property registration', client: await client('sdc'), text: 'I was architect and team lead on digital property registration for about 50 Danish banks.', voice: { words: morten.excerpt, name: morten.name } },
+  { view: 'network', id: 'mobile-cohesion', title: 'A gateway for mobile messages', client: await client('mobile-cohesion'), text: 'I was senior software architect and co-inventor of the Hydra mobile messaging gateway.' },
+  { view: 'platform', id: 'licenergy', title: 'Real-time software for oil and gas', client: await client('licenergy'), text: 'I worked on real-time applications for the oil and gas industry. The work included onsite integration in England, Germany, Portugal, and New Zealand.' },
+  { view: 'overview', title: 'Work since 1995', text: 'Each part of this model is work I have done. Select a client to go back to it.' },
+];
+const places = beats.flatMap((b, stop) => (b.id && b.client ? [{ id: b.id, stop, name: b.client.name.split(' · ')[0], years: b.client.years }] : []));
+
+const short = [await client('klimadatastyrelsen'), await client('domstole')];
+const { engagement, technologies } = about;
 ---
 
 <Layout
-  title="COM<tech> Consulting | Software architecture by Anders Hybertz"
-  description="Senior software architect and technical lead in Copenhagen. Architecture, AI in regulated production, and technical delivery for organisations where the software has to work."
-  closeHeading="Let's discuss your architecture."
-  closeBody="Send a short description of the system and the decision in front of you. The first conversation is about the problem, not a sales pitch."
+  title="Anders Hybertz | Freelance software architect in Copenhagen | COM<tech>"
+  description="Senior software architect and technical lead in Copenhagen, for freelance roles of three to four days a week. Manufacturing, pharmaceutical production, finance, and insurance."
+  closeHeading="Do you need an architect?"
+  closeBody="Send a short description of the system, the team, and the role. Your message comes directly to me."
 >
-  <Fragment slot="opening">
-    <div class="container home-hero">
-      <div>
-        <h1 class="display">Software architecture built for the places where it has to work.</h1>
-        <p class="lead home-sub">I'm <strong>Anders Hybertz</strong>, senior software architect and technical lead in Copenhagen. I design and lead the delivery of software in pharmaceutical and industrial manufacturing, finance, and insurance, from system architecture and cloud platforms to AI in regulated production. You work with me directly, with no account managers in between.</p>
-        <div class="actions home-actions">
-          <a class="btn btn-primary" href="/contact/">Discuss your architecture <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#ways">Ways to work together</a>
+  <div slot="opening" class="scene">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="pins" aria-hidden="true">
+        {places.map(p => <a href={`#${p.id}`} data-stop={p.stop} tabindex="-1">{p.name}</a>)}
+      </div>
+      <nav class="rail" aria-label="Work in the model">
+        {places.map(p => <a href={`#${p.id}`} data-stop={p.stop}><span>{p.name}</span> {p.years}</a>)}
+      </nav>
+    </div>
+    {beats.map((b, i) => (
+      <div class:list={['beat', { first: i === 0 }]} id={b.id}>
+        <div class="still"><Still view={b.view} sizes="(max-width: 1200px) 178vh, 100vw" eager={i === 0} /></div>
+        <div class="container">
+          {i === 0 ? (
+            <Fragment>
+              <h1 class="display">A senior architect on your team, three to four days a week.</h1>
+              <p class="lead">I'm <strong>Anders Hybertz</strong>, software architect and technical lead in Copenhagen. I take freelance roles in manufacturing, pharma, finance, and insurance.</p>
+              <div class="actions">
+                <a class="btn btn-primary" href="/contact/">Write to me</a>
+                <a class="btn btn-ghost" href="/profile/">See my one-page profile</a>
+              </div>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <h2>{b.title}</h2>
+              <p>{b.client && <strong>{b.client.name}, <span class="nb">{b.client.years}</span>. </strong>}{b.text}</p>
+              {b.voice && <figure><blockquote>&ldquo;{b.voice.words}&rdquo;</blockquote><figcaption>{b.voice.name}</figcaption></figure>}
+              {i === beats.length - 1 && (
+                <Fragment>
+                  <div class="actions"><a class="btn btn-primary" href="/contact/">Write to me</a></div>
+                  <p class="caveat">The model illustrates the work. It does not show a client's actual design.</p>
+                </Fragment>
+              )}
+            </Fragment>
+          )}
         </div>
       </div>
-      <Mark hero />
-    </div>
+    ))}
+  </div>
 
+  <section class="section section-white" aria-labelledby="h-short">
     <div class="container">
-      <ul class="capabilities" aria-label="What to expect">
-        <li>
-          <h2>AI in highly regulated environments</h2>
-          <span class="cap-text">
-            <p>Computer vision on production lines where the cameras also covered people at work. Built to GxP and GDPR, and to the EU AI Act from its early drafts. From idea to deployment, cloud to air-gapped factory networks.</p>
-            <span class="evidence">Novo Nordisk</span>
-          </span>
-        </li>
-        <li>
-          <h2>Architecture for the factory floor</h2>
-          <span class="cap-text">
-            <p>Manufacturing IT that connects production lines, operators, and the cloud: IoT, event-driven platforms, and standardised services.</p>
-            <span class="evidence">Novo Nordisk · ROCKWOOL Group</span>
-          </span>
-        </li>
-        <li>
-          <h2>Architecture and delivery as one</h2>
-          <span class="cap-text">
-            <p>From the first architecture decision to production, with the people who will use the solution kept in the design all the way. Leading the team and aligning vendors and internal IT, hands-on where it helps.</p>
-            <span class="evidence">Programme tech lead, 4 product teams</span>
-          </span>
-        </li>
+      <h2 id="h-short" class="huge">Short, defined jobs</h2>
+      <p class="body short-lead">I also do architecture reviews, software audits, and expert opinions, as an independent third party.</p>
+      <ul class="short">
+        {short.map(s => <li><Still card view={s.view!} sizes="(max-width: 900px) 100vw, 580px" /><h3>{s.name}</h3><span>{s.years}</span><p>{s.work}</p></li>)}
       </ul>
-    </div>
-  </Fragment>
-
-  <section class="section" aria-labelledby="h-frame">
-    <div class="container">
-      <div class="split">
-        <h2 id="h-frame" class="h2">Architecture decisions are the expensive ones to change.</h2>
-        <div>
-          <p class="body">System boundaries, integration patterns, data ownership, platform and cloud choices, and how the solution is built, validated, and operated. Made well, they keep a system changeable for years. Made badly, every later change costs more than the last.</p>
-          <p class="body">I work on those decisions with your team, in greenfield and legacy systems, under delivery pressure, and in regulated environments where traceability and documentation are part of the solution.</p>
-        </div>
-      </div>
-      <div class="ruled frame-cols">
-        <div><h3>Architecture you can reason about</h3><p>Clear system boundaries, deliberate integration and API design, and event-driven patterns where they fit.</p></div>
-        <div><h3>Technology chosen for its use</h3><p>.NET, Azure, Kubernetes, Dapr, and AI/ML, selected by the problem, not by the trend.</p></div>
-        <div><h3>Built to be operated and audited</h3><p>CI/CD and infrastructure as code, traceability, and documentation that holds up in GxP and audits.</p></div>
-      </div>
+      <a class="more" href="/about/#work">See my work since 1995</a>
     </div>
   </section>
 
-  <section id="ways" class="section section-white" aria-labelledby="h-ways">
+  <section class="me" aria-labelledby="h-me">
+    <Image src={portrait} alt="Anders Hybertz" width={1000} widths={[480, 720, 1000]} sizes="(max-width: 900px) 100vw, 46vw" />
+    <div class="me-text">
+      <h2 id="h-me" class="huge">You work with me directly</h2>
+      <p class="body">I design the system with your team and lead the technical delivery, from the first architecture decision to production. There are no account managers in between.</p>
+      <dl>
+        <div><dt>Role</dt><dd>Lead architect or technical lead</dd></div>
+        <div><dt>Time</dt><dd>{engagement.time}</dd></div>
+        <div><dt>Based in</dt><dd>{engagement.based}</dd></div>
+        <div><dt>Contract</dt><dd>{engagement.contract}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="ways" class="section" aria-labelledby="h-ways">
     <div class="container">
-      <div class="section-head">
-        <h2 id="h-ways" class="h2">Three ways to work together</h2>
-        <p>From an outside view to leading the technical delivery, depending on what the situation needs.</p>
+      <h2 id="h-ways" class="h2 ways-title">Two ways to work together</h2>
+      <Ways />
+    </div>
+  </section>
+
+  <section class="section section-white" aria-labelledby="h-frame">
+    <div class="container split">
+      <h2 id="h-frame" class="h2">Architecture decisions are the expensive ones to change.</h2>
+      <div>
+        <p class="body">These decisions include system boundaries, integration, data ownership, and the choice of platform. They also include how you build, validate, and operate the solution. A good decision makes the system easy to change later. A bad decision makes each change more expensive.</p>
+        <p class="body">I make these decisions together with your team, for new and legacy systems. In regulated environments, traceability and documentation are part of the solution.</p>
+        <h3 class="tech-title">What I work with</h3>
+        <p class="tech">{technologies.join(', ')}</p>
       </div>
-      <Ladder />
     </div>
   </section>
 
@@ -84,83 +130,114 @@ const janus = (await getEntry('testimonials', 'janus-toth'))!.data;
     <div class="container">
       <h2 id="h-voice" class="sr-only">A recommendation</h2>
       <figure class="voice">
-        <blockquote>&ldquo;{janus.excerpt}&rdquo;</blockquote>
+        <blockquote>&ldquo;{arne.excerpt}&rdquo;</blockquote>
         <figcaption>
-          <strong>{janus.name}</strong>
-          {janus.title}. {janus.context}
-          <br /><a class="more" href="/testimonials/">Read all recommendations →</a>
+          <strong>{arne.name}</strong>
+          {arne.title}. {arne.context}
+          <br /><a class="more" href="/testimonials/">Read all recommendations</a>
         </figcaption>
       </figure>
-      <p class="clients"><span>Clients include</span> <b>ROCKWOOL Group</b> <b>Klimadatastyrelsen</b> <b>Novo Nordisk</b> <b>RSA / Codan</b> <b>SDC</b></p>
     </div>
   </section>
 </Layout>
 
+<script>
+  import '../model/mount';
+</script>
+
 <style>
-  .home-hero {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 40px 56px;
-    align-items: center;
-    padding-top: 64px;
-    padding-bottom: 88px;
-  }
-  .home-hero :global(.mark-hero) { justify-self: center; color: var(--night-text); }
-  .home-sub { margin-top: 28px; max-width: 54ch; }
-  .home-actions { margin-top: 34px; }
+  /* ── The model ── */
+  .scene { position: relative; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; opacity: 0; transition: opacity 0.9s ease; }
+  .stage canvas { display: block; width: 100%; height: 100%; }
+  .scene.live .stage { opacity: 1; }
+  /* Keeps the text readable whatever the model is doing behind it. */
+  .stage::after, .beat::before { content: ''; position: absolute; inset: 0; background: var(--scene-shade); }
+  .scene.live .beat::before { display: none; }
+  .beat { position: relative; display: flex; align-items: center; min-height: 140vh; }
+  .beat.first { min-height: 100vh; min-height: 100svh; margin-top: -100vh; margin-top: -100svh; padding-top: 80px; }
+  .beat::before { z-index: 1; }
+  .still { position: absolute; inset: 0; transition: opacity 0.9s ease; }
+  .still :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .nb { white-space: nowrap; }
+  .scene.live .still { opacity: 0; }
+  .beat .container { position: relative; z-index: 2; width: 100%; }
+  .beat .container > * { max-width: 560px; }
+  .beat .container h1 { font-size: clamp(40px, 4.5vw, 78px); max-width: 7.6em; }
+  .beat:not(.first) .container > * { max-width: 460px; }
+  .beat h2 { font-size: clamp(34px, 4.1vw, 64px); font-weight: 600; line-height: 1.04; letter-spacing: -0.032em; text-wrap: balance; }
+  .beat p { margin-top: 24px; font-size: 20px; line-height: 1.6; color: #c6cad6; }
+  .beat .actions { margin-top: 30px; }
+  .beat .btn-ghost { border-color: rgba(238, 240, 244, 0.45); }
+  .beat figure { margin-top: 30px; max-width: 470px; }
+  .beat blockquote { font-size: 21px; font-weight: 500; line-height: 1.45; letter-spacing: -0.012em; }
+  .beat figcaption { margin-top: 10px; font-size: 16px; color: #c6cad6; }
+  .beat .caveat { margin-top: 40px; font-size: 15px; color: var(--night-text-2); }
 
-  /* Three capabilities. Each column is as wide as its one-line title; the text wraps beneath it. */
-  .capabilities {
-    position: relative;
-    z-index: 1;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, max-content);
-    justify-content: space-between;
-    column-gap: 48px;
-    border-top: 1px solid var(--night-line);
-  }
-  .capabilities li { padding: 24px 0 30px; }
-  .capabilities h2 {
-    margin-bottom: 8px;
-    font-size: clamp(17px, calc((100vw - 240px) / 52), 24px);
-    letter-spacing: -0.018em;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-  .cap-text { display: block; width: 0; min-width: 100%; }
-  .capabilities p { font-size: 16px; line-height: 1.5; }
-  .evidence { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--glow); }
-  .evidence::before { content: ''; width: 7px; height: 7px; background: var(--glow); flex: none; }
+  /* ── Ways around the model ── */
+  .rail, .pins { visibility: hidden; }
+  .scene.live .rail, .scene.live.labelled .pins { visibility: visible; }
+  .rail { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: 22px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 1192px; margin: 0 auto; transition: opacity 0.4s ease; }
+  .scene.start .rail { opacity: 0; visibility: hidden; }
+  .scene .rail a { padding: 12px 12px 0 0; border-top: 2px solid rgba(238, 240, 244, 0.28); color: var(--night-text-2); font-size: 14px; line-height: 1.4; transition: color 0.2s ease, border-color 0.2s ease; }
+  .rail span { display: block; font-weight: 600; white-space: nowrap; }
+  .scene .rail a:hover { color: var(--night-text); }
+  .scene .rail a.now { border-color: var(--glow); color: var(--night-text); }
+  .pins { opacity: var(--labels, 0); }
+  .scene .pins a { position: absolute; top: 0; left: 0; z-index: 2; padding: 7px 12px; background: var(--night); color: var(--night-text); font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .pins a::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 26px; background: var(--night-text); }
+  .scene .pins a:hover { background: var(--signal); }
 
-  .frame-cols { margin-top: 72px; }
+  /* ── Short jobs ── */
+  .huge { font-size: clamp(44px, 6.6vw, 96px); line-height: 0.98; letter-spacing: -0.04em; }
+  .short-lead { margin-top: 24px; font-size: 20px; }
+  .short { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; margin: 56px 0 32px; }
+  .short img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 20px; }
+  .short h3 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.25; }
+  .short span { color: var(--ink-3); }
+  .short p { margin-top: 8px; font-size: 17px; line-height: 1.6; }
 
-  .clients {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 10px 32px;
-    margin-top: 72px;
-    padding-top: 26px;
-    border-top: 1px solid var(--rule);
-    font-size: 15px;
-    color: var(--ink-3);
-  }
-  .clients b { font-size: 19px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  /* ── The person ── */
+  .me { display: grid; grid-template-columns: 46% minmax(0, 1fr); background: var(--signal); color: #fff; }
+  .me img { width: 100%; height: 100%; max-height: 900px; object-fit: cover; object-position: 50% 20%; }
+  .me-text { display: flex; flex-direction: column; justify-content: center; max-width: 780px; padding: 72px var(--gutter) 72px clamp(24px, 5vw, 80px); }
+  .me .huge { font-size: clamp(42px, 5.4vw, 84px); }
+  .me p { margin-top: 28px; color: #e6e6ff; }
+  .me dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: 40px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.35); }
+  .me dt { font-size: 15px; color: #dcdcff; }
+  .me dd { font-size: 18px; font-weight: 600; line-height: 1.35; }
 
-  @media (max-width: 1100px) {
-    .capabilities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .capabilities h2 { white-space: normal; }
-    .cap-text { width: auto; }
+  .ways-title { margin-bottom: 40px; }
+  .tech-title { margin-top: 36px; font-size: 20px; letter-spacing: -0.014em; }
+  .tech { margin-top: 8px; max-width: var(--measure); font-size: 17px; line-height: 1.7; }
+
+  @media (max-width: 1200px) { /* same width as `wide` in stage.ts */
+    .rail { display: none; }
+    .scene .pins a { padding: 4px 8px; font-size: 13px; }
+    .beat { align-items: flex-end; min-height: 140vh; }
+    .beat.first { padding-top: 215px; }
+    .scene .first .container { padding-top: 40px; background: linear-gradient(transparent, rgba(13, 14, 20, 0.86) 40px); }
+    .beat .container h1 { font-size: clamp(35px, 9.4vw, 60px); max-width: 11.5em; }
+    .still { height: 62vh; top: auto; bottom: 38vh; }
+    .still :global(img) { object-position: 72% 50%; }
+    .beat.first .still { top: 0; bottom: auto; height: 60vh; }
+    .stage::after, .beat::before { display: none; }
+    .scene .container { padding-top: 90px; background: linear-gradient(transparent, rgba(13, 14, 20, 0.86) 90px); }
+    .beat .container { padding-bottom: 7vh; }
+    .beat p { margin-top: 16px; font-size: 18px; }
+    .beat .actions { margin-top: 24px; }
   }
   @media (max-width: 900px) {
-    .home-hero { grid-template-columns: 1fr; padding-top: 24px; padding-bottom: 56px; }
-    .home-hero :global(.mark-hero) { order: -1; width: 150px; justify-self: start; }
-    .capabilities { grid-template-columns: 1fr; }
-    .capabilities li { padding: 20px 0; border-bottom: 1px solid var(--night-line); }
-    .capabilities li:last-child { border-bottom: 0; }
-    .frame-cols, .clients { margin-top: 48px; }
+    .short { grid-template-columns: 1fr; margin-top: 40px; }
+    .me { grid-template-columns: 1fr; }
+    .me img { aspect-ratio: 1; }
+    .me-text { padding: 48px var(--gutter) 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beat { min-height: 100vh; }
+    .scene.live .still, .stage, .still { transition: none; }
+  }
+  @media (max-width: 480px) {
+    .me dl { grid-template-columns: 1fr; gap: 14px; }
   }
 </style>

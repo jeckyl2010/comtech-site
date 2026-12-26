@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Mark from '../components/Mark.astro';
 import SiteClose from '../components/SiteClose.astro';
+import Still from '../components/Still.astro';
 // Imported, not served from public/, so the URL carries a content hash: a new image gets a new
 // address, and LinkedIn and others cannot keep showing a cached old one.
 import ogDefault from '../assets/og-default.png';
@@ -29,11 +30,12 @@ const currentPath = Astro.url.pathname;
 const canonicalURL = new URL(currentPath, Astro.site);
 const ogImageURL = new URL(ogImage, Astro.site);
 
+// Each page with the view of the model it opens on.
 const nav = [
-  { href: '/services/', label: 'How I work' },
-  { href: '/about/', label: 'About' },
-  { href: '/testimonials/', label: 'Recommendations' },
-  { href: '/contact/', label: 'Contact' },
+  { href: '/services/', label: 'How I work', view: 'factory' },
+  { href: '/about/', label: 'About', view: 'overview' },
+  { href: '/testimonials/', label: 'Recommendations', view: 'network' },
+  { href: '/contact/', label: 'Contact', view: 'crossing' },
 ];
 ---
 
@@ -56,7 +58,7 @@ const nav = [
   <meta property="og:image" content={ogImageURL} />
   {ogImage === ogDefault.src && <meta property="og:image:width" content={String(ogDefault.width)} />}
   {ogImage === ogDefault.src && <meta property="og:image:height" content={String(ogDefault.height)} />}
-  <meta property="og:image:alt" content="The COM<tech> mark as a sculpture, with the headline: Software architecture built for the places where it has to work." />
+  <meta property="og:image:alt" content="The COM<tech> mark as an architect's model, with the headline: A senior architect on your team, three to four days a week." />
   <meta property="og:locale" content="en_GB" />
   <meta property="og:site_name" content="COM&lt;tech&gt; Consulting" />
 
@@ -73,8 +75,6 @@ const nav = [
   <link rel="preload" href="/fonts/familjen-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
   <ClientRouter />
-  <!-- Stamp js class before first paint so fade-up initial state never flashes -->
-  <script is:inline>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
@@ -108,8 +108,7 @@ const nav = [
   <a href="#main-content" class="skip-link">Skip to content</a>
 
   <div class="night">
-    <div class="night-light" aria-hidden="true"></div>
-    <header class="site-header">
+    <header class="site-header" transition:name="site-header">
       <nav class="container" aria-label="Main navigation">
         <a href="/" class="logo" aria-label="COM<tech> Consulting home">
           <Mark />
@@ -119,11 +118,13 @@ const nav = [
           <span></span><span></span><span></span>
         </button>
         <ul class="nav-links" id="nav-links">
-          {nav.map(({ href, label }) => (
+          {nav.map(({ href, label, view }) => (
             <li>
-              <a href={href} aria-current={currentPath.startsWith(href) ? 'page' : undefined}>{label}</a>
+              <a href={href} aria-current={currentPath.startsWith(href) ? 'page' : undefined}><Still card view={view} sizes="132px" />{label}</a>
             </li>
           ))}
+          <li class="nav-mail"><a href="mailto:anders@comtechconsulting.dk">anders@comtechconsulting.dk</a></li>
+          <li class="nav-hold" aria-hidden="true" transition:name="nav-hold"></li>
         </ul>
       </nav>
     </header>
@@ -137,64 +138,70 @@ const nav = [
   <SiteClose heading={closeHeading} body={closeBody} />
 
   <script>
-    // ── Nav mobile toggle ────────────────────────────────────────────────────
-    function initNav() {
-      const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
-      const links = document.querySelector<HTMLElement>('.nav-links');
-      if (!toggle || !links) return;
-
-      const close = () => {
-        links.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-      };
-
-      toggle.addEventListener('click', () => {
-        const expanded = toggle.getAttribute('aria-expanded') === 'true';
-        toggle.setAttribute('aria-expanded', String(!expanded));
-        links.classList.toggle('open');
-      });
-
-      links.querySelectorAll('a').forEach(a => {
-        a.addEventListener('click', close);
-      });
+    // ── Phone menu ───────────────────────────────────────────────────────────
+    function setMenu(open: boolean) {
+      document.querySelector('.site-header')?.classList.toggle('open', open);
+      document.querySelector('.nav-toggle')?.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('menu-open', open);
     }
 
-    // Escape dismisses the open menu and returns focus to the control that opened it.
+    // ── The brackets that hold the current page, or the link being pointed at ─
+    function hold(link: Element | null | undefined) {
+      const brackets = document.querySelector<HTMLElement>('.nav-hold');
+      if (!brackets) return;
+      brackets.classList.toggle('on', !!link);
+      if (!(link instanceof HTMLElement)) return;
+      brackets.style.left = `${link.offsetLeft}px`;
+      brackets.style.width = `${link.offsetWidth}px`;
+    }
+    const current = () => document.querySelector('.nav-links a[aria-current]');
+
+    function initNav() {
+      const links = document.querySelector('.nav-links');
+      if (!links) return;
+      hold(current());
+      document.fonts.ready.then(() => hold(current()));
+      document.querySelector('.nav-toggle')?.addEventListener('click', e => {
+        setMenu((e.currentTarget as Element).getAttribute('aria-expanded') !== 'true');
+      });
+      for (const a of links.querySelectorAll('li:not(.nav-mail) a')) {
+        a.addEventListener('pointerenter', () => hold(a));
+        a.addEventListener('focus', () => hold(a));
+        a.addEventListener('click', () => setMenu(false));
+      }
+      links.addEventListener('pointerleave', () => hold(current()));
+      links.addEventListener('focusout', () => hold(current()));
+    }
+
+    // ── Out of the way while reading on, back as soon as the reader turns ────
+    let before = 0;
+    function onScroll() {
+      const header = document.querySelector('.site-header');
+      if (!header) return;
+      const y = Math.max(0, scrollY);
+      header.classList.toggle('solid', y > 40);
+      if (Math.abs(y - before) > 6 || y < 40) {
+        header.classList.toggle('away', y > before && y > 240 && !header.contains(document.activeElement));
+        before = y;
+      }
+    }
+
     // Registered once: the document outlives client-side page swaps, the nav does not.
-    document.addEventListener('keydown', (e) => {
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => { hold(current()); if (innerWidth > 760) setMenu(false); });
+    document.addEventListener('focusin', e => {
+      const header = document.querySelector('.site-header');
+      if (header?.contains(e.target as Node)) header.classList.remove('away');
+    });
+    document.addEventListener('keydown', e => {
       const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
       if (e.key !== 'Escape' || toggle?.getAttribute('aria-expanded') !== 'true') return;
-      document.querySelector('.nav-links')?.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
+      setMenu(false);
       toggle.focus();
     });
-
-    // ── Scroll-triggered fade-up ─────────────────────────────────────────────
-    function initFadeUp() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              (entry.target as HTMLElement).classList.add('visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
-      );
-
-      document.querySelectorAll('main section').forEach(el => {
-        el.classList.add('fade-up');
-        observer.observe(el);
-      });
-    }
-
-    document.addEventListener('astro:page-load', () => {
-      initNav();
-      initFadeUp();
-    });
+    // In place before the new page is drawn, so the brackets travel from the old page's link to its own.
+    document.addEventListener('astro:after-swap', () => { setMenu(false); hold(current()); before = 0; });
+    document.addEventListener('astro:page-load', () => { initNav(); onScroll(); });
   </script>
 
 </body>

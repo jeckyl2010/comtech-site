@@ -9,6 +9,8 @@ npm install        # install dependencies
 npm run dev        # start local Astro dev server with live reload
 npm run build      # build site to ./dist
 npm run preview    # preview the production build locally
+npm run stills     # photograph the 3D model again after changing src/model
+npm run profile    # regenerate public/anders-hybertz-profile.pdf after changing src/data
 npm run review     # build, preview, and capture screenshots with Playwright
 ```
 

@@ -1,146 +1,108 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-import Timeline from '../components/Timeline.astro';
+import Opening from '../components/Opening.astro';
+import Still from '../components/Still.astro';
+import WorkHistory from '../components/WorkHistory.astro';
 import portrait from '../assets/portrait.jpg';
 import { getCollection, getEntry, z } from 'astro:content';
 import rawAbout from '../data/about.json';
 
-const clients = (await getCollection('clients')).sort((a, b) => a.data.order - b.data.order);
-const recent  = clients.slice(0, 4);
-const earlier = clients.slice(4);
 const awards  = (await getCollection('awards')).sort((a, b) => a.data.order - b.data.order);
-const isabela = (await getEntry('testimonials', 'isabela-bolotti'))!.data;
+const janus   = (await getEntry('testimonials', 'janus-toth'))!.data;
 
-const { domains, technologies } = z.object({
+const { domains, technologies, engagement, alsoAt } = z.object({
   domains:      z.array(z.string()),
   technologies: z.array(z.string()),
+  engagement:   z.object({ time: z.string() }),
+  // Remove `alsoAt` from about.json and every mention of the other role goes with it.
+  alsoAt:       z.object({ name: z.string(), href: z.string().url(), role: z.string() }).optional(),
 }).parse(rawAbout);
 ---
 
 <Layout
   title="About | COM<tech> Consulting"
-  description="Anders Hybertz: senior software architect and technical lead in Copenhagen, independent since 2000. Recent work for ROCKWOOL Group, Klimadatastyrelsen, and Novo Nordisk, after earlier work across finance, insurance, and telecom."
-  closeHeading="Let's discuss your architecture."
-  closeBody="Send a short description of the system and the decision in front of you."
+  description="Anders Hybertz: senior software architect and technical lead in Copenhagen, for freelance roles of three to four days a week. Recent work for Klimadatastyrelsen and Novo Nordisk, after earlier work across finance, insurance, and telecom."
+  closeHeading="Do you need an architect?"
+  closeBody="Send a short description of the system, the team, and the role."
 >
-  <div slot="opening" class="intro">
+  <Opening slot="opening" view="overview">
+    <h1 class="page-title">Anders Hybertz</h1>
+    <p class="role">Senior software architect and technical lead, Copenhagen</p>
+    <p class="lead">COM&lt;tech&gt; is a one-person consultancy by design. You work directly with me from the first conversation until the job is done.</p>
+  </Opening>
+
+  <section class="story" aria-labelledby="h-story">
+    <Image src={portrait} alt="Anders Hybertz" width={1000} widths={[480, 720, 1000]} sizes="(max-width: 900px) 100vw, 46vw" loading="eager" />
+    <div class="story-text">
+      <h2 id="h-story" class="h2">Three decades in software</h2>
+      <p class="body">I have worked with software architecture and technical leadership since 2000. Most of the work has been in regulated industries and large organisations. The technologies have changed, but my task is the same. I design a system that works in operation, and I help the organisation make its technical decisions.</p>
+      <p class="body">I am pragmatic and calm, and I think long term. I prefer to take part from the first architecture decision until the system is in production and people use it.</p>
+      <h3 class="now">How I divide my time</h3>
+      <p class="body">I take freelance roles through COM&lt;tech&gt; at {engagement.time.toLowerCase()}.{alsoAt && <> I am also {alsoAt.role} at <a href={alsoAt.href} rel="noopener">{alsoAt.name}</a>, an AI transformation company. The two are separate. A COM&lt;tech&gt; contract is with me, and I do the work.</>}</p>
+      <a class="more" href="/profile/">See my one-page profile</a>
+    </div>
+  </section>
+
+  <section class="night gap" aria-label="A recommendation">
+    <Still view="crossing" sizes="100vw" />
     <div class="container">
+      <figure>
+        <blockquote>&ldquo;{janus.excerpt}&rdquo;</blockquote>
+        <figcaption><strong>{janus.name}</strong>{janus.title}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="work" class="section section-white" aria-labelledby="h-work">
+    <div class="container">
+      <div class="section-head"><h2 id="h-work" class="h2">Work since 1995</h2></div>
+      <WorkHistory />
+    </div>
+  </section>
+
+  <section class="section" aria-label="Recognition, industries, and technologies">
+    <div class="container cols">
       <div>
-        <Image class="portrait" src={portrait} alt="Anders Hybertz" width={400} widths={[200, 400]} sizes="200px" loading="eager" fetchpriority="high" />
-        <h1 class="page-title">Anders Hybertz</h1>
-        <p class="role">Senior software architect and technical lead · Copenhagen</p>
+        <h2 class="h2-sm">Recognition</h2>
+        <ul class="facts">
+          {awards.map(a => (
+            <li><span class="y">{a.data.year}</span><span><strong>{a.data.title}</strong><br />{a.data.issuer}{a.data.detail && <span class="detail">{a.data.detail}</span>}</span></li>
+          ))}
+        </ul>
       </div>
-      <p class="lead">COM&lt;tech&gt; is a one-person consultancy by design. You work directly with me, from the first conversation and throughout the engagement.</p>
-    </div>
-  </div>
-
-  <section class="section" aria-labelledby="h-story">
-    <div class="container">
-      <div class="split">
-        <div>
-          <h2 id="h-story" class="h2">Three decades of software that had to work</h2>
-          <Timeline />
-        </div>
-        <div>
-          <p class="body">Since 2000, my work has centred on software architecture, technical leadership, and difficult deliveries across regulated industries and complex organisations. The common denominator is not a particular technology. It is situations where the architecture matters, the systems have to hold up in practice, and the organisation needs clear judgement rather than noise.</p>
-          <p class="body">I work pragmatically, calmly, and with the long term in mind. I prefer to be there from the first architectural decision through to production, and to see value delivered, not just handed over.</p>
-          <figure class="aside-quote">
-            <blockquote>&ldquo;{isabela.excerpt}&rdquo;</blockquote>
-            <figcaption><strong>{isabela.name}</strong>{isabela.title}</figcaption>
-          </figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-white" aria-labelledby="h-recent">
-    <div class="container">
-      <div class="section-head">
-        <h2 id="h-recent" class="h2">Recent work</h2>
-      </div>
-      <ul class="work">
-        {recent.map(c => (
-          <li>
-            <span class="when">{c.data.years}</span>
-            <div>
-              <h3>{c.data.name}</h3>
-              <p class="sector">{c.data.sector}</p>
-              <p>{c.data.work}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="h-earlier">
-    <div class="container">
-      <div class="cols">
-        <div>
-          <h2 id="h-earlier" class="h2-sm">Earlier work</h2>
-          <ul class="earlier">
-            {earlier.map(c => (
-              <li>
-                <span class="y">{c.data.years}</span>
-                <span>
-                  <strong>{c.data.name}</strong> · {c.data.work}
-                  {c.data.link && <> <a href={c.data.link.href} rel="noopener">{c.data.link.label}</a></>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 class="h2-sm">Recognition</h2>
-          <ul class="facts">
-            {awards.map(a => (
-              <li><span class="y">{a.data.year}</span><span><strong>{a.data.title}</strong> · {a.data.issuer}{a.data.detail && <span class="detail">{a.data.detail}</span>}</span></li>
-            ))}
-          </ul>
-          <h2 class="h2-sm stack-h">Industries</h2>
-          <p class="list">{domains.join(' · ')}</p>
-          <h2 class="h2-sm stack-h">Technologies</h2>
-          <p class="list">{technologies.join(' · ')}</p>
-          <p class="note">Strongest around the Microsoft ecosystem, but guided by the problem rather than attachment to a stack.</p>
-        </div>
+      <div>
+        <h2 class="h2-sm">Industries</h2>
+        <p class="list">{domains.join(', ')}</p>
+        <h2 class="h2-sm stack-h">Technologies</h2>
+        <p class="list">{technologies.join(', ')}</p>
+        <p class="note">I have the most experience with Microsoft technologies. I select the technology that fits the problem.</p>
       </div>
     </div>
   </section>
 </Layout>
 
 <style>
-  .portrait {
-    display: block;
-    width: 200px;
-    height: auto;
-    margin-bottom: 32px;
-    border-radius: 14px;
-  }
-  .role { margin-top: 14px; font-size: 18px; }
-  .aside-quote { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--rule); }
-  .aside-quote blockquote { font-size: 22px; line-height: 1.45; font-weight: 500; letter-spacing: -0.012em; }
-  .aside-quote figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
-  .aside-quote strong { display: block; }
+  .role { margin-top: 22px; font-size: 21px; font-weight: 600; }
+  :global(.scene) .role.role { color: var(--night-text); }
+  .story { display: grid; grid-template-columns: 46% minmax(0, 1fr); background: var(--surface); }
+  .story img { width: 100%; height: 100%; max-height: 960px; object-fit: cover; object-position: 50% 20%; }
+  .story-text { align-self: center; max-width: 780px; padding: 80px var(--gutter) 80px clamp(24px, 5vw, 80px); }
+  .story-text h2 { margin-bottom: 24px; }
+  .gap { position: relative; display: flex; align-items: center; min-height: 620px; }
+  .gap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gap::after { content: ''; position: absolute; inset: 0; background: var(--scene-shade); }
+  .gap .container { position: relative; z-index: 1; width: 100%; }
+  .gap figure { max-width: 520px; padding: 72px 0; }
+  .gap blockquote { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.35; font-weight: 500; letter-spacing: -0.018em; }
+  .gap figcaption { margin-top: 20px; font-size: 16px; line-height: 1.5; color: #c6cad6; }
+  .gap strong { display: block; }
 
-  .work { list-style: none; display: grid; gap: 16px; }
-  .work li {
-    display: grid;
-    grid-template-columns: 160px minmax(0, 1fr);
-    gap: 8px 40px;
-    padding: 26px 28px;
-    border: 1px solid var(--rule);
-    border-radius: 14px;
-    background: var(--paper);
-  }
-  .when { padding-top: 4px; font-size: 15px; font-weight: 600; color: var(--signal); }
-  .work h3 { font-size: 22px; letter-spacing: -0.014em; line-height: 1.25; }
-  .sector { margin: 2px 0 10px; font-size: 15px; color: var(--ink-3); }
-  .work p:not(.sector) { font-size: 16px; line-height: 1.65; max-width: 72ch; }
+  .now { margin-top: 36px; margin-bottom: 8px; font-size: 21px; letter-spacing: -0.014em; }
 
   .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 80px; }
-  .earlier, .facts { list-style: none; margin-top: 20px; }
-  .earlier li, .facts li {
+  .facts { list-style: none; margin-top: 20px; }
+  .facts li {
     display: grid;
     grid-template-columns: 110px 1fr;
     gap: 16px;
@@ -157,7 +119,14 @@ const { domains, technologies } = z.object({
   .note { margin-top: 10px; font-size: 15px; }
 
   @media (max-width: 900px) {
-    .work li, .cols { grid-template-columns: 1fr; }
+    .story { grid-template-columns: 1fr; }
+    .story img { aspect-ratio: 1; }
+    .story-text { padding: 48px var(--gutter) 56px; }
+    .gap { display: block; }
+    .gap img { position: static; height: auto; aspect-ratio: 4 / 3; object-position: 84% 50%; }
+    .gap::after { display: none; }
+    .gap figure { padding: 24px 0 56px; }
+    .cols { grid-template-columns: 1fr; }
     .cols { gap: 48px; }
   }
 </style>

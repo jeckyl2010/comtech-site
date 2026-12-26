@@ -16,22 +16,23 @@ export const GET: APIRoute = async () => {
   // sections. Links are Markdown links with absolute URLs so agents can follow them.
   const body = `# COM<tech> — comtechconsulting.dk
 
-> COM<tech> is a one-person software architecture and technical leadership consultancy in Copenhagen, run by Anders Hybertz. It helps organisations in regulated and demanding environments with architecture, cloud and AI solutions, technical leadership, strategic IT advisory, and independent software audits.
+> COM<tech> is a one-person software architecture and technical leadership consultancy in Copenhagen, run by Anders Hybertz. It takes freelance roles as lead architect or technical lead at three to four days a week, and short, defined jobs such as architecture reviews and independent software audits.
 
 ## Pages
 
-- [Home](${site}/): Overview, services summary, recommendations
+- [Home](${site}/): Overview, selected work, ways to work together
 - [Services](${site}/services/): Full services detail and typical engagement situations
 - [About](${site}/about/): Background, focus areas, organisations worked with, industries, technologies, and recognition
 - [Testimonials](${site}/testimonials/): Recommendations in full
+- [One-page profile](${site}/profile/): Experience, technologies, and recognition on one page ([PDF](${site}/anders-hybertz-profile.pdf))
 - [Contact](${site}/contact/): How to get in touch and how engagements typically start
 
 ## Who
 
 Anders Hybertz is a senior software architect and technical lead based in Copenhagen, Denmark.
-COM<tech> is a one-person consultancy by design. Clients work directly with Anders from the first conversation and throughout the engagement.
+COM<tech> is a one-person consultancy by design. Clients work directly with Anders from the first conversation until the job is done.
 
-Anders has three decades of experience in software architecture, technical leadership, and complex technical deliveries across regulated and demanding environments.
+Anders has worked in software for three decades, mostly as an architect, in regulated industries and large organisations.${'alsoAt' in about ? ` Anders is also ${about.alsoAt.role} at [${about.alsoAt.name}](${about.alsoAt.href}).` : ''}
 
 ## What COM<tech> does
 

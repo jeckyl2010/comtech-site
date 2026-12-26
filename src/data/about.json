@@ -1,4 +1,14 @@
 {
+  "engagement": {
+    "time": "Three to four days a week",
+    "contract": "Directly, or through your broker",
+    "based": "Copenhagen. Denmark and internationally"
+  },
+  "alsoAt": {
+    "name": "Meridian",
+    "href": "https://meridianai.se/",
+    "role": "co-founder and CTO"
+  },
   "domains": [
     "Pharmaceutical manufacturing",
     "Financial services and insurance",
@@ -10,8 +20,19 @@
     "Banking"
   ],
   "technologies": [
-    ".NET / C#", "Python", "Microsoft Azure", "Kubernetes", "Docker", "Dapr",
-    "Azure DevOps", "Terraform", "Bicep", "Event-driven architecture",
-    "RESTful APIs", "Azure ML", "OpenShift", "CI/CD pipelines"
+    ".NET / C#",
+    "Python",
+    "Microsoft Azure",
+    "Kubernetes",
+    "Docker",
+    "Dapr",
+    "Azure DevOps",
+    "Terraform",
+    "Bicep",
+    "Event-driven architecture",
+    "RESTful APIs",
+    "Azure ML",
+    "OpenShift",
+    "CI/CD pipelines"
   ]
 }

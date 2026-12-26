@@ -9,15 +9,19 @@
     "review": "node scripts/review.js",
     "review:open": "node scripts/review.js --open",
     "review:fast": "node scripts/review.js --no-build --open",
+    "stills": "node scripts/gen-stills.mjs",
+    "profile": "node scripts/gen-profile.mjs",
     "critique": "node scripts/critique.js",
     "critique:fast": "node scripts/critique.js --no-build",
     "lint": "eslint src"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
-    "astro": "^7.1.6"
+    "astro": "^7.1.6",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "@types/three": "^0.188.0",
     "@typescript-eslint/parser": "^8.60.0",
     "eslint": "^10.4.1",
     "eslint-plugin-astro": "^3.1.0",

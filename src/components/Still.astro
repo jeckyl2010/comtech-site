@@ -1,0 +1,22 @@
+---
+// A photograph of the 3D model, by the name of its view (scripts/gen-stills.mjs).
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+// Anything else, such as the caller's style scope, goes on to the picture.
+interface Props {
+  [attribute: string]: unknown;
+  view: string;
+  sizes: string;
+  eager?: boolean;
+  /** The picture for a card: the subject in the middle, in 3:2. Without it there is room for text on the left. */
+  card?: boolean;
+}
+
+const { view, sizes, eager = false, card = false, ...rest } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/stills/*.jpg', { eager: true });
+const still = files[`../assets/stills/${view}${card ? '-card' : ''}.jpg`]?.default;
+if (!still) throw new Error(`no picture of the model called ${view}${card ? '-card' : ''}; add it to scripts/gen-stills.mjs`);
+---
+
+<Image {...rest} src={still} alt="" widths={card ? [264, 480, 960, 1500] : [480, 960, 1440, 1920]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />

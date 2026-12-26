@@ -1,0 +1,36 @@
+---
+// Every engagement from src/data/clients.json, newest first. Those with a stop on the home page link to it.
+import { getCollection } from 'astro:content';
+import Still from './Still.astro';
+
+const rows = (await getCollection('clients')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<ol class="history">
+  {rows.map(({ id, data: c }) => (
+    <li>
+      <div class="shot">
+        {c.view && <a href={`/#${id}`} aria-label={`${c.name} in the model`}><Still card view={c.view} sizes="(max-width: 900px) 100vw, 420px" /></a>}
+        {c.picture && <Still card view={c.picture} sizes="(max-width: 900px) 100vw, 420px" />}
+      </div>
+      <div class="who"><h3>{c.name}</h3><p>{c.sector}</p><p>{c.years}</p></div>
+      <p class="work">{c.work}{c.link && <> <a href={c.link.href} rel="noopener">{c.link.label}</a></>}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .history { list-style: none; }
+  li { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 40px; align-items: center; padding: 20px 0; border-top: 1px solid var(--rule); }
+  .shot a { display: block; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .shot a:hover img { transform: scale(1.05); }
+  h3 { font-size: 22px; letter-spacing: -0.018em; line-height: 1.25; }
+  .who p { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--ink-3); }
+  .work { font-size: 17px; line-height: 1.6; }
+  @media (max-width: 900px) {
+    li { grid-template-columns: 1fr; }
+    .shot { margin-bottom: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
+</style>

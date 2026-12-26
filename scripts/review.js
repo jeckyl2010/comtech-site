@@ -21,6 +21,7 @@ const PAGES = [
   { path: '/services/',     name: 'services' },
   { path: '/about/',        name: 'about' },
   { path: '/testimonials/', name: 'testimonials' },
+  { path: '/profile/',      name: 'profile' },
   { path: '/contact/',      name: 'contact' },
 ];
 

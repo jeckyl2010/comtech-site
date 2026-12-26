@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Opening from '../components/Opening.astro';
 ---
 
 <Layout
@@ -7,11 +8,10 @@ import Layout from '../layouts/Layout.astro';
   description="This page does not exist on comtechconsulting.dk."
   noindex
 >
-  <div slot="opening" class="intro">
-    <div class="container">
+  <Opening slot="opening" view="fork">
       <div>
         <h1 class="page-title">This page does not exist</h1>
-        <p class="lead lost-lead">The link may be out of date, or the address may have a typo. Everything on the site is reachable from here, and email always works.</p>
+        <p class="lead lost-lead">The link is out of date, or the address has a typing error. Select a page below, or send me an email.</p>
       </div>
       <nav aria-label="Pages on this site">
         <ul class="pages">
@@ -19,12 +19,12 @@ import Layout from '../layouts/Layout.astro';
           <li><a class="btn btn-ghost" href="/services/">How I work</a></li>
           <li><a class="btn btn-ghost" href="/about/">About</a></li>
           <li><a class="btn btn-ghost" href="/testimonials/">Recommendations</a></li>
+          <li><a class="btn btn-ghost" href="/profile/">One-page profile</a></li>
           <li><a class="btn btn-ghost" href="/contact/">Contact</a></li>
           <li><a class="btn btn-primary" href="mailto:anders@comtechconsulting.dk">anders@comtechconsulting.dk</a></li>
         </ul>
       </nav>
-    </div>
-  </div>
+  </Opening>
 </Layout>
 
 <style>
@@ -32,5 +32,5 @@ import Layout from '../layouts/Layout.astro';
   :global(html body) { background: var(--night); }
   :global(body > div.night) { min-height: calc(100vh - 90px); }
   .lost-lead { margin-top: 20px; }
-  .pages { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .pages { margin-top: 30px; max-width: 560px; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
 </style>

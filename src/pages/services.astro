@@ -1,44 +1,47 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Ladder from '../components/Ladder.astro';
+import Opening from '../components/Opening.astro';
+import Still from '../components/Still.astro';
+import Ways from '../components/Ways.astro';
 import { getCollection } from 'astro:content';
 
 const strengths = (await getCollection('strengths')).sort((a, b) => a.data.order - b.data.order);
+
+const calls = [
+  { view: 'tangle', title: 'The system is difficult to understand', text: 'The responsibilities are not clear and the integrations break easily. Each change costs more than it should.' },
+  { view: 'fork', title: 'An important technical decision needs a better basis', text: 'The decision can be about modernisation, cloud, or system boundaries. Sometimes the question is if a proposal is worth the cost.' },
+  { view: 'team', title: 'The team needs senior technical direction', text: 'The team needs an experienced architect who can give structure to the work and help with the delivery.' },
+];
 ---
 
 <Layout
   title="How I work | COM<tech> Consulting"
-  description="Three ways to work with Anders Hybertz: an independent outside view, hands-on software architecture, or leading the technical delivery. Architecture, cloud and AI, technical leadership, IT advisory, and software auditing."
+  description="Two ways to work with Anders Hybertz: as lead architect or technical lead on your team three to four days a week, or on a short, defined job such as an architecture review or a software audit."
   closeHeading="Not sure which fits yet?"
-  closeBody="Start with the problem itself. A short description of the situation is enough for a first conversation."
+  closeBody="Send a short description of the problem. That is enough for a first conversation."
 >
-  <div slot="opening" class="intro">
-    <div class="container">
-      <h1 class="page-title">How I work</h1>
-      <p class="lead">Three ways to work together, from an outside view to leading the technical delivery. The work usually sits between architecture, delivery, and technical leadership.</p>
-    </div>
-  </div>
+  <Opening slot="opening" view="factory">
+    <h1 class="page-title">How I work</h1>
+    <p class="lead">I work as lead architect or technical lead on your team, three to four days a week. I also take short jobs with a clear end.</p>
+  </Opening>
 
   <section class="section section-white" aria-labelledby="h-ways">
     <div class="container">
       <div class="section-head">
-        <h2 id="h-ways" class="h2">Three ways to work together</h2>
-        <p>Each way includes the services listed under it, and each has recent work behind it.</p>
+        <h2 id="h-ways" class="h2">Two ways to work together</h2>
       </div>
-      <Ladder detailed />
+      <Ways detailed />
     </div>
   </section>
 
-  <section class="section" aria-labelledby="h-sit">
+  <section class="night section" aria-labelledby="h-sit">
     <div class="container">
-      <div class="section-head">
-        <h2 id="h-sit" class="h2">When clients usually call</h2>
-      </div>
-      <div class="ruled">
-        <div><h3>The system has become too hard to reason about</h3><p>Responsibilities are blurred, integrations have grown fragile, and every change feels more expensive than it should.</p></div>
-        <div><h3>An important technical decision needs firmer footing</h3><p>Modernisation, cloud direction, architecture boundaries, or whether a proposed path is actually worth the cost.</p></div>
-        <div><h3>The team needs senior technical direction</h3><p>Clearer judgement, better structure, and help carrying the work through delivery in a sustainable way.</p></div>
-      </div>
+      <h2 id="h-sit" class="h2">When clients usually call</h2>
+      <ul class="calls">
+        {calls.map(c => (
+          <li><Still view={c.view} sizes="(max-width: 900px) 100vw, 1192px" /><div><h3>{c.title}</h3><p>{c.text}</p></div></li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -46,7 +49,7 @@ const strengths = (await getCollection('strengths')).sort((a, b) => a.data.order
     <div class="container">
       <div class="section-head">
         <h2 id="h-principles" class="h2">Principles</h2>
-        <p>The same principles apply to every engagement, whether it is an outside view, hands-on architecture, or leading the delivery.</p>
+        <p>The same principles apply to a role and to a short job.</p>
       </div>
       <ul class="principles">
         {strengths.map(s => (
@@ -61,10 +64,22 @@ const strengths = (await getCollection('strengths')).sort((a, b) => a.data.order
 </Layout>
 
 <style>
+  .calls { list-style: none; display: grid; gap: 24px; margin-top: 48px; }
+  .calls li { position: relative; display: flex; align-items: center; min-height: 460px; overflow: hidden; }
+  .calls img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .calls li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--night) 0%, rgba(13, 14, 20, 0.8) 34%, rgba(13, 14, 20, 0) 62%); }
+  .calls div { position: relative; z-index: 1; max-width: 420px; }
+  .calls h3 { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.1; letter-spacing: -0.026em; text-wrap: balance; }
+  .calls p { margin-top: 16px; font-size: 18px; line-height: 1.6; color: #c6cad6; }
   .principles { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; }
   .principles h3 { margin-bottom: 10px; font-size: 20px; }
   .principles p { font-size: 16px; line-height: 1.6; }
   @media (max-width: 900px) {
     .principles { grid-template-columns: 1fr; gap: 28px; }
+    .calls { gap: 48px; }
+    .calls li { display: block; min-height: 0; }
+    .calls img { position: static; height: auto; aspect-ratio: 4 / 3; object-position: 82% 50%; }
+    .calls li::after { display: none; }
+    .calls div { max-width: none; padding-top: 18px; }
   }
 </style>
