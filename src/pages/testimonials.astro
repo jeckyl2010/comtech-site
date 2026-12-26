@@ -1,13 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Opening from '../components/Opening.astro';
+import Still from '../components/Still.astro';
 import { getCollection } from 'astro:content';
 
-// Each recommendation is shown in full, with the excerpt used elsewhere on the site highlighted
+// Each recommendation is shown in full, with the excerpt and story used elsewhere on the site highlighted
 // in place, so a reader can see exactly where every quote comes from.
 const recommendations = (await getCollection('testimonials'))
   .sort((a, b) => a.data.order - b.data.order)
   .map(({ data: t }) => {
-    const fragments = t.excerpt.split('…').map(s => s.trim()).filter(Boolean);
+    const fragments = [t.excerpt, t.story ?? ''].join('…').split('…').map(s => s.trim()).filter(Boolean)
+      .sort((a, b) => t.quote.indexOf(a) - t.quote.indexOf(b));
     const parts: { text: string; quoted: boolean }[] = [];
     let rest = t.quote;
     for (const f of fragments) {
@@ -23,15 +26,13 @@ const recommendations = (await getCollection('testimonials'))
 <Layout
   title="Recommendations | COM<tech> Consulting"
   description="Recommendations for Anders Hybertz from clients, colleagues, and people he has led at Novo Nordisk, RSA / Codan, SDC, and others, in full."
-  closeHeading="Let's discuss your architecture."
-  closeBody="Send a short description of the system and the decision in front of you."
+  closeHeading="Do you need an architect?"
+  closeBody="Send a short description of the system, the team, and the role."
 >
-  <div slot="opening" class="intro">
-    <div class="container">
-      <h1 class="page-title">Recommendations</h1>
-      <p class="lead">From clients, colleagues, and people I have led, newest work first and in full. The highlighted lines are the ones quoted elsewhere on this site.</p>
-    </div>
-  </div>
+  <Opening slot="opening" view="network">
+    <h1 class="page-title">Recommendations</h1>
+    <p class="lead">These recommendations are from clients, colleagues, and people I have led. Each one is shown in full, with the key lines highlighted.</p>
+  </Opening>
 
   <section class="section" aria-label="Recommendations">
     <div class="container">
@@ -39,6 +40,7 @@ const recommendations = (await getCollection('testimonials'))
         {recommendations.map(t => (
           <li>
             <div class="who">
+              {t.view && <Still card view={t.view} sizes="(max-width: 900px) 100vw, 400px" />}
               <h2>{t.name}</h2>
               <p>{t.title}</p>
               <p class="ctx">{t.context}</p>
@@ -55,12 +57,13 @@ const recommendations = (await getCollection('testimonials'))
   .recs { list-style: none; border-top: 1px solid var(--rule); }
   .recs li {
     display: grid;
-    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
     gap: 16px 72px;
     padding: 44px 0 48px;
     border-bottom: 1px solid var(--rule);
   }
   .recs li:last-child { border-bottom: 0; }
+  .who img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 20px; }
   .who h2 { font-size: 21px; letter-spacing: -0.012em; line-height: 1.25; }
   .who p { margin-top: 6px; font-size: 15px; line-height: 1.5; }
   .who .ctx { padding-top: 12px; margin-top: 14px; border-top: 1px solid var(--rule); color: var(--ink-3); }

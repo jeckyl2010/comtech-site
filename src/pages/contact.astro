@@ -1,67 +1,37 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Mark from '../components/Mark.astro';
+import Opening from '../components/Opening.astro';
 ---
 
 <Layout
   title="Contact | COM<tech> Consulting"
   description="Contact Anders Hybertz at COM<tech> Consulting in Copenhagen. Direct contact by email or LinkedIn: no account managers, no intake steps."
 >
-  <div slot="opening" class="intro">
-    <div class="container">
-      <h1 class="page-title">Get in touch</h1>
-      <p class="lead">Write to me directly. A short description of the system and the decision in front of you is enough to start.</p>
+  <Opening slot="opening" view="crossing">
+    <h1 class="page-title">Get in touch</h1>
+    <p class="lead">Write to me directly, whether you are the client or a broker. I take roles of three to four days a week, and short jobs.</p>
+    <a class="mail" href="mailto:anders@comtechconsulting.dk?subject=Enquiry%20via%20comtechconsulting.dk">anders@comtechconsulting.dk</a>
+    <div class="actions">
+      <a class="btn btn-primary" href="mailto:anders@comtechconsulting.dk?subject=Enquiry%20via%20comtechconsulting.dk">Write an email</a>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/in/andershybertz/">LinkedIn</a>
+      <a class="btn btn-ghost" href="/profile/">One-page profile</a>
     </div>
-  </div>
-
-  <section class="section contact" aria-labelledby="h-mail">
-    <div class="watermark" aria-hidden="true"><Mark /></div>
-    <div class="container">
-      <h2 id="h-mail" class="sr-only">Email and LinkedIn</h2>
-      <a class="mail" href="mailto:anders@comtechconsulting.dk?subject=Enquiry%20via%20comtechconsulting.dk">anders@comtechconsulting.dk</a>
-      <p class="body">If you have a technical challenge, an architectural decision to make, or need an outside perspective, the conversation starts directly with me. No account managers, no intake steps.</p>
-      <div class="actions links">
-        <a class="btn btn-primary" href="mailto:anders@comtechconsulting.dk?subject=Enquiry%20via%20comtechconsulting.dk">Write an email</a>
-        <a class="btn btn-ghost" href="https://www.linkedin.com/in/andershybertz/">LinkedIn</a>
-      </div>
-    </div>
-  </section>
+  </Opening>
 
   <section class="section section-white" aria-labelledby="h-start">
     <div class="container">
-      <div class="section-head"><h2 id="h-start" class="h2">How it starts</h2></div>
+      <div class="section-head"><h2 id="h-start" class="h2">How it starts</h2><p>For a role, tell me about the system, the team, the days per week, the start date, and the location. For a review or an audit, tell me the question and the deadline.</p></div>
       <ol class="steps">
-        <li><h3>You write with the context you have</h3><p>A short description is enough. It does not have to be fully structured before the first conversation.</p></li>
-        <li><h3>We talk through the problem</h3><p>The point is to understand the situation and whether there is a sensible fit. Not to turn the call into a sales exercise.</p></li>
-        <li><h3>Then we decide whether to proceed</h3><p>If there is a good match, we define the next step in a practical way. If not, the conversation should still have been useful.</p></li>
+        <li><h3>You write to me</h3><p>A short description is enough. You do not need to prepare a specification.</p></li>
+        <li><h3>We talk through the problem</h3><p>We have a conversation about the situation, and we find out if I can help.</p></li>
+        <li><h3>We decide if we continue</h3><p>If I am the right person for the job, we agree on the next step. If I am not, I tell you.</p></li>
       </ol>
-      <p class="where">Based in Copenhagen, working with clients across Denmark and internationally. COM&lt;tech&gt; Consulting, <a href="https://datacvr.virk.dk/enhed/virksomhed/25567471" rel="noopener">CVR 25567471</a>.</p>
+      <p class="where">I am based in Copenhagen and work with clients in Denmark and internationally. COM&lt;tech&gt; Consulting, <a href="https://datacvr.virk.dk/enhed/virksomhed/25567471" rel="noopener">CVR 25567471</a>.</p>
     </div>
   </section>
 </Layout>
 
 <style>
-  .contact { position: relative; overflow: hidden; }
-  .contact .container { position: relative; z-index: 1; }
-  .watermark { position: absolute; right: -4vw; top: 50%; width: min(52vw, 760px); transform: translateY(-50%); color: #e3e7eb; pointer-events: none; }
-  .watermark :global(.mark) { width: 100%; height: auto; }
-  .watermark :global(.mark-sq) { fill: #dcdffa; }
-  .mail {
-    display: inline-block;
-    margin-bottom: 24px;
-    padding-bottom: 6px;
-    border-bottom: 3px solid var(--signal);
-    font-size: clamp(20px, 5.4vw, 64px);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
-    color: var(--ink);
-    overflow-wrap: break-word;
-  }
-  .mail:hover { color: var(--signal); }
-  .links { margin-top: 28px; }
+  :global(.scene) .mail.mail { display: inline-block; margin: 32px 0 30px; padding-bottom: 5px; border-bottom: 3px solid var(--glow); font-size: clamp(20px, 2.5vw, 36px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; color: var(--night-text); }
   .where { margin-top: 56px; font-size: 15px; color: var(--ink-3); }
-  @media (max-width: 720px) {
-    .watermark { display: none; }
-  }
 </style>

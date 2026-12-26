@@ -1,0 +1,122 @@
+---
+// One A4 page for brokers and hiring managers. scripts/gen-profile.mjs prints it to
+// public/anders-hybertz-profile.pdf; run it after changing anything in src/data.
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import portrait from '../assets/portrait.jpg';
+import about from '../data/about.json';
+import { getCollection, getEntry } from 'astro:content';
+
+const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
+const clients = (await getCollection('clients')).sort(byOrder);
+const awards  = (await getCollection('awards')).sort(byOrder);
+const mads    = (await getEntry('testimonials', 'mads-jaeger'))!.data;
+const { engagement, domains, technologies } = about;
+const alsoAt = 'alsoAt' in about ? about.alsoAt : undefined;
+---
+
+<Layout
+  title="One-page profile: Anders Hybertz | COM<tech> Consulting"
+  description="Anders Hybertz on one page: freelance software architect and technical lead in Copenhagen, three to four days a week. Experience, technologies, and recognition, with a PDF to download."
+>
+  <section class="section profile" aria-labelledby="p-name">
+    <div class="container">
+      <div class="actions tools">
+        <a class="btn btn-primary" href="/anders-hybertz-profile.pdf" download>Download as PDF</a>
+        <a class="btn btn-ghost" href="/contact/">Write to me</a>
+      </div>
+      <article class="sheet">
+        <header>
+          <Image src={portrait} alt="" width={240} loading="eager" />
+          <div>
+            <h1 id="p-name">Anders Hybertz</h1>
+            <p class="role">Software architect and technical lead</p>
+            <p class="reach"><a href="mailto:anders@comtechconsulting.dk">anders@comtechconsulting.dk</a> <a href="https://www.linkedin.com/in/andershybertz/">linkedin.com/in/andershybertz</a> <a href="https://comtechconsulting.dk/">comtechconsulting.dk</a></p>
+          </div>
+        </header>
+        <p class="summary">I have worked in software for three decades, mostly as an architect in manufacturing, pharma, finance, and insurance. I design the system and lead the technical delivery to production.</p>
+        <div class="grid">
+          <div>
+            <h2>Experience</h2>
+            <ul class="jobs">
+              {clients.map(({ data: c }) => (
+                <li><span>{c.years.endsWith('–') ? `Since ${c.years.slice(0, -1)}` : c.years}</span><div><strong>{c.name}</strong><p>{c.work}</p></div></li>
+              ))}
+            </ul>
+          </div>
+          <div class="side">
+            <h2>Working together</h2>
+            <p>{engagement.time}, or short, defined jobs.</p>
+            <p>{engagement.contract}.</p>
+            <p>{engagement.based}.</p>
+            {alsoAt && <p>Also {alsoAt.role} at {alsoAt.name}.</p>}
+            <h2>Technologies</h2>
+            <p>{technologies.join(', ')}</p>
+            <h2>Industries</h2>
+            <p>{domains.join(', ')}</p>
+            <h2>Recognition</h2>
+            {awards.map(({ data: a }) => <p>{a.title}, {a.year}. {a.issuer}.</p>)}
+            <h2>Recommendation</h2>
+            <blockquote>&ldquo;{mads.excerpt}&rdquo;</blockquote>
+            <p>{mads.name}, {mads.title}</p>
+          </div>
+        </div>
+        <p class="company">COM&lt;tech&gt; Consulting, CVR 25567471, Copenhagen</p>
+      </article>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* A sheet of paper on the same dark desk as the model. */
+  .profile { background: var(--night); border: 0; }
+  .profile .btn-ghost { border-color: rgba(238, 240, 244, 0.45); color: var(--night-text); }
+  .tools { margin-bottom: 32px; }
+  .profile > .container { max-width: 1040px; padding-top: 128px; }
+  .sheet { padding: clamp(20px, 5vw, 56px); background: var(--surface); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); font-size: 15px; line-height: 1.5; }
+  header { display: flex; gap: 28px; align-items: center; }
+  header img { width: 112px; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; }
+  h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.03em; line-height: 1.05; }
+  .role { margin-top: 4px; font-size: 19px; }
+  .reach a { overflow-wrap: anywhere; }
+  header > div { min-width: 0; }
+  .reach { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 8px; }
+  .summary { margin: 28px 0; font-size: 19px; line-height: 1.5; color: var(--ink); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 32px 48px; }
+  h2 { padding-top: 10px; border-top: 2px solid var(--ink); font-size: 18px; letter-spacing: -0.012em; }
+  .side h2 { margin-bottom: 6px; }
+  .side h2:not(:first-child) { margin-top: 24px; }
+  .side p + p { margin-top: 5px; }
+  .jobs { list-style: none; }
+  .jobs li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+  .jobs span { color: var(--ink-3); }
+  blockquote { margin-bottom: 6px; font-weight: 500; }
+  .company { margin-top: 28px; color: var(--ink-3); }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    header { align-items: flex-start; gap: 18px; }
+    header img { width: 80px; }
+    .jobs li { grid-template-columns: 1fr; gap: 0; }
+  }
+
+  @media print {
+    @page { size: A4; margin: 12mm 13mm; }
+    :global(body > .night), :global(.skip-link), .tools { display: none; }
+    :global(body) { display: block; background: #fff; }
+    .profile { background: none; }
+    .sheet { box-shadow: none; }
+    .profile > .container { max-width: none; padding: 0; }
+    .sheet { padding: 0; border: 0; font-size: 9.2pt; line-height: 1.42; }
+    header img { width: 23mm; }
+    h1 { font-size: 24pt; }
+    .role { font-size: 12pt; }
+    .reach { margin-top: 4pt; }
+    .reach a { color: var(--ink); }
+    .summary { margin: 5mm 0; font-size: 11pt; line-height: 1.4; }
+    .grid { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 8mm; }
+    h2 { padding-top: 4pt; font-size: 11pt; border-top-width: 1.2pt; }
+    .side h2:not(:first-child) { margin-top: 4mm; }
+    .jobs li { grid-template-columns: 17mm minmax(0, 1fr); gap: 2mm; padding: 4.5pt 0; }
+    .company { margin-top: 5mm; }
+  }
+</style>

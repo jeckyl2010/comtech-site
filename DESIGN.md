@@ -1,6 +1,6 @@
 ---
 name: COM<tech>
-description: Night bookends, a ruled daylight middle, and one square of signal held between two brackets.
+description: An architect's scale model at night, a ruled daylight middle, and one square of signal that travels through both.
 colors:
   night: "#0d0e14"
   night-2: "#161823"
@@ -79,11 +79,6 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     border: "1.5px solid {colors.rule}"
-  ladder-card:
-    backgroundColor: "{colors.paper}"
-    rounded: "{rounded.lg}"
-    border: "1px solid {colors.rule}"
-    padding: "28px"
 ---
 
 # Design System: COM<tech>
@@ -92,13 +87,15 @@ components:
 
 **North star: one clear signal held between two lines.** The mark is two brackets holding a single square. Everything in the system follows from it: the brackets are the structure (night bands, ruled lines, plain grotesk type), and the square is the one signal (indigo, used for actions, markers, and the thing that matters on each page).
 
-Every page has the same three movements. It opens in **night** (#0d0e14) with one soft indigo light, the header, and the page's opening. The **day** middle is paper (#f3f5f7) and white bands separated by hairline rules, where the content is read. It closes in **night** again with a conversational call and the legal line. The middle never has atmosphere; the bookends never hold dense content.
+Every page has the same three movements. It opens in **night** (#0d0e14) with a scene from the model and the page's title beside it. The **day** middle is paper (#f3f5f7) and white bands separated by hairline rules, where the content is read, with pictures of the model where they show the work. It closes in **night** again with a conversational call and the legal line.
 
-The design's voice matches the copy: senior, technical, calm. No slogans set large, no decorative effects, one authored animation.
+**The model** runs through the whole site: a real-time 3D architect's scale model (`src/model/`, three.js) in card, plywood, and acrylic on dark boards. Each district is one engagement, and tells only what `clients.json` says. On the home page the mark's square leads the reader through all of them, and each district builds itself on arrival. Every other page opens on one view, live (`src/components/Opening.astro`). It is labelled as a simplification.
+
+The copy stays senior, technical, and calm. The ambition is in the making, not in the claims.
 
 ## Colours
 
-- **Signal** (`--signal`, #3d3ad8): the only hue. Primary buttons, links, depth squares, list markers, highlighted quotes (`--signal-tint`). Hover states use `--signal-deep` on day ground and `--signal-bright` on night.
+- **Signal** (`--signal`, #3d3ad8): the only hue. Primary buttons, links, list markers, highlighted quotes (`--signal-tint`). Hover states use `--signal-deep` on day ground and `--signal-bright` on night.
 - **Glow** (`--glow`, #8b89ff): the signal as it appears on night ground. The mark's square, the current-page marker, evidence lines, the closing email underline.
 - **Night** (`--night`, `--night-2`, `--night-line`, `--night-text`, `--night-text-2`): the bookends.
 - **Day** (`--paper`, `--surface`, `--ink`, `--ink-2`, `--ink-3`, `--rule`): the middle. Ink-3 is the quietest text colour and clears 4.5:1 on both paper (4.9:1) and white (5.4:1).
@@ -121,18 +118,23 @@ One family, **Familjen Grotesk** (400–700), self-hosted in `public/fonts/`. Hi
 A centred container (`--max-w` 1320px) with a fluid `--gutter`. Day sections are 96px top and bottom (64px on phones), separated by a 1px rule, alternating paper and white. Recurring patterns:
 
 - **Split**: heading left, body right.
-- **Ruled columns**: three columns, each topped by a 2px ink rule.
-- **Ladder**: the three ways to work together, as cards with one to three filled depth squares.
+- **Ways** (`src/components/Ways.astro`): the two ways to work together, unequal on purpose, each under its picture. The part-time role is larger.
+- **Stops**: each `.beat` on the home page is one stop of the model; the order matches `stops` in `src/model/stage.ts`. Text sits left on wide screens and at the bottom on narrow ones. The timeline along the foot goes to each place.
+- **Stills** (`src/components/Still.astro`, pictures in `src/assets/stills/` made by `npm run stills`): one per view, with room for text on the left, and a second one (`card`) in 3:2 with the subject in the middle. The first kind shows while the model loads and replaces it without WebGL or with reduced motion. Cards, lists, and the phone menu use the second kind.
+- **Studies**: three small models (tangle, fork, team) made for "When clients usually call".
+- **Short jobs**: the audit and the court appointment on the home page, side by side.
+- **The person**: the portrait beside a full signal-colour panel. The only place the signal fills a surface.
+- **Sheet** (`src/pages/profile.astro`): the one-page profile, a sheet of paper on the dark desk, with print styles for A4.
 - **Voice**: one large quote with its attribution beside it.
 - **Steps**: numbered in a small outlined signal square.
-- **Timeline** (`src/components/Timeline.astro`): the work history drawn to scale from `src/data/clients.json`, one hairline track per organisation with a solid ink-3 bar for its period. The ongoing engagement is the only bar in the signal colour, fading out at its open end. It is a chart of real data, never decoration.
-- **Ledger lists**: earlier work and recognition on About, as year + text rows divided by hairlines.
+- **Work history** (`src/components/WorkHistory.astro`): every engagement from `clients.json`, newest first. Each has a picture. Those with a stop on the home page link to it.
+- **Ledger lists**: recognition on About, as year + text rows divided by hairlines.
 
 ## The mark and motion
 
-The mark (`src/components/Mark.astro`) is SVG: two bracket paths in `currentColor` and a square in `--glow`. It appears static in the header and as the favicon. On the home page it plays its one animation: the brackets slide in from each side, the square settles between them, and a single halo expands from it once.
+The mark (`src/components/Mark.astro`) is SVG: two bracket paths in `currentColor` and a square in `--glow`. It is in the header and the favicon. In 3D it opens the home page and closes every page. In the menu its brackets hold the current page and glide to the link being pointed at; on phones the menu fills the screen, with a picture of the model for each page.
 
-Other motion: the night light breathes slowly, sections fade in on scroll (opacity only), and page transitions cross-fade. All of it is off under `prefers-reduced-motion`.
+Motion belongs to the model: the square leads, the camera follows, and both rest at each stop. The production line runs slowly. Page transitions cross-fade. The header steps aside while the reader scrolls on and returns when they turn back. Text never waits for an animation. With `prefers-reduced-motion` the model does not load and the stills are shown.
 
 ## Do and don't
 
@@ -140,5 +142,5 @@ Other motion: the night light breathes slowly, sections fade in on scroll (opaci
 - **Do** give the signal colour one job per element: action, marker, or highlight.
 - **Do** give every link and button a 44px target.
 - **Don't** add a second accent colour, gradients on content, or coloured side borders.
-- **Don't** set slogans large. Headlines state facts about the work.
-- **Don't** add effects that are not the mark's own motion.
+- **Don't** set slogans large. Large type states facts: the offer, what the work was. Never the length of an engagement.
+- **Don't** add effects outside the model and the mark.

@@ -11,6 +11,8 @@ npm install        # install dependencies
 npm run dev        # start local dev server with live reload
 npm run build      # build to ./dist
 npm run preview    # preview the production build locally
+npm run stills     # photograph the 3D model again after changing src/model
+npm run profile    # regenerate the PDF profile after changing src/data
 npm run review     # build, preview, and capture screenshots with Playwright
 ```
 
@@ -32,6 +34,7 @@ src/
 public/
   favicon.svg            — site favicon
   apple-touch-icon.png, icon-*.png, site.webmanifest — home-screen icons (regenerate with `node scripts/gen-icons.mjs`)
+  anders-hybertz-profile.pdf — one-page profile (regenerate with `npm run profile`)
   CNAME                  — custom domain for GitHub Pages
   robots.txt             — search engine directives
 .github/workflows/
@@ -40,4 +43,4 @@ public/
 
 ## Deployment
 
-GitHub Actions installs Node 20, runs `npm ci`, builds with `npm run build`, and deploys `./dist` to GitHub Pages. The `CNAME` file in `public/` maps the deployment to `comtechconsulting.dk`.
+GitHub Actions installs Node 26, runs `npm ci`, builds with `npm run build`, and deploys `./dist` to GitHub Pages. The `CNAME` file in `public/` maps the deployment to `comtechconsulting.dk`.
