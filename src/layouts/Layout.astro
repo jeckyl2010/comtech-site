@@ -26,6 +26,9 @@ const {
   closeBody,
 } = Astro.props;
 
+// LinkedIn removes <tech> from a shared link as if it were HTML, so there the name is written as registered.
+const shared = (text: string) => text.replaceAll('COM<tech>', 'COM-tech');
+
 const currentPath = Astro.url.pathname;
 const canonicalURL = new URL(currentPath, Astro.site);
 const ogImageURL = new URL(ogImage, Astro.site);
@@ -53,19 +56,19 @@ const nav = [
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   {!noindex && <meta property="og:url" content={canonicalURL} />}
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
+  <meta property="og:title" content={shared(title)} />
+  <meta property="og:description" content={shared(description)} />
   <meta property="og:image" content={ogImageURL} />
   {ogImage === ogDefault.src && <meta property="og:image:width" content={String(ogDefault.width)} />}
   {ogImage === ogDefault.src && <meta property="og:image:height" content={String(ogDefault.height)} />}
-  <meta property="og:image:alt" content="The COM<tech> mark as an architect's model, with the headline: A senior architect on your team, three to four days a week." />
+  <meta property="og:image:alt" content="The COM-tech mark as an architect's model, with the text: Senior software architect, 3–4 days a week." />
   <meta property="og:locale" content="en_GB" />
-  <meta property="og:site_name" content="COM&lt;tech&gt; Consulting" />
+  <meta property="og:site_name" content="COM-tech Consulting" />
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description} />
+  <meta name="twitter:title" content={shared(title)} />
+  <meta name="twitter:description" content={shared(description)} />
   <meta name="twitter:image" content={ogImageURL} />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <!-- Home-screen icons: iOS reads apple-touch-icon, Android the manifest (scripts/gen-icons.mjs) -->
