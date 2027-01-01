@@ -76,7 +76,7 @@ telecom and mobile, healthcare and life sciences, banking).
 - Routes: `/`, `/services/` (titled "How I work"), `/about/`, `/testimonials/` (titled
   "Recommendations"), `/contact/`, `/profile/` (one A4 page for brokers, also a PDF made by
   `npm run profile`), plus a branded `404.html`.
-- Structured content lives in `src/data/*.json` (services, ways, strengths, awards,
+- Structured content lives in `src/data/*.json` (services, ways, awards,
   clients, testimonials, about). `/llms.txt` is generated from it at build time (`src/pages/llms.txt.ts`),
   and the pages read quotes, the two ways to work together, and the work history from it, so facts
   are stated once.

@@ -23,14 +23,12 @@ const rows = (await getCollection('clients')).sort((a, b) => a.data.order - b.da
   .history { list-style: none; }
   li { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 40px; align-items: center; padding: 20px 0; border-top: 1px solid var(--rule); }
   .shot a { display: block; overflow: hidden; }
-  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .shot a:hover img { transform: scale(1.05); }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .shot a:hover { outline: 2px solid var(--signal); outline-offset: 3px; }
   h3 { font-size: 22px; letter-spacing: -0.018em; line-height: 1.25; }
   .who p { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--ink-3); }
   .work { font-size: 17px; line-height: 1.6; }
   @media (max-width: 900px) {
     li { grid-template-columns: 1fr; }
     .shot { margin-bottom: 10px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
-</style>
+  }</style>

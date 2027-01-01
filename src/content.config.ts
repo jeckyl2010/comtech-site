@@ -1,15 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { file } from 'astro/loaders';
 
-const strengths = defineCollection({
-  loader: file('./src/data/strengths.json'),
-  schema: z.object({
-    order: z.number(),
-    title: z.string(),
-    body:  z.string(),
-  }),
-});
-
 const awards = defineCollection({
   loader: file('./src/data/awards.json'),
   schema: z.object({
@@ -83,4 +74,4 @@ const ways = defineCollection({
   }),
 });
 
-export const collections = { strengths, awards, testimonials, services, clients, ways };
+export const collections = { awards, testimonials, services, clients, ways };
