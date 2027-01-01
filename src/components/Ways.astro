@@ -1,6 +1,7 @@
 ---
 // The two ways to work together, from src/data/ways.json: the part-time role first and larger,
-// the short job beside it. `detailed` adds each included service's description.
+// the short job beside it. `detailed` adds the pictures, each included service's
+// description, and a recent example.
 import { getCollection } from 'astro:content';
 import Still from './Still.astro';
 
@@ -18,10 +19,10 @@ const service = (name: string) => {
 };
 ---
 
-<div class="ways">
+<div class:list={['ways', { brief: !detailed }]}>
   {ways.map(({ data: w }) => (
     <article>
-      <Still card view={w.view} sizes="(max-width: 900px) 100vw, 700px" />
+      {detailed && <Still card view={w.view} sizes="(max-width: 900px) 100vw, 700px" />}
       <h3>{w.title}</h3>
       <p class="time">{w.time}</p>
       <p class="what">{w.body}</p>
@@ -30,7 +31,7 @@ const service = (name: string) => {
           <li><strong>{service(name).name}</strong>{detailed && <p>{service(name).description}</p>}</li>
         ))}
       </ul>
-      <p class="example">Recently: {w.example}, {w.when}</p>
+      {detailed && <p class="example">Recently: {w.example}, {w.when}</p>}
     </article>
   ))}
 </div>
@@ -42,6 +43,7 @@ const service = (name: string) => {
   article img { width: 100%; height: 380px; object-fit: cover; margin-bottom: 30px; }
   h3 { font-size: clamp(24px, 2vw, 28px); letter-spacing: -0.02em; line-height: 1.2; }
   article:first-child h3 { font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.028em; line-height: 1.08; }
+  .brief article:first-child h3 { font-size: clamp(25px, 2.3vw, 33px); letter-spacing: -0.022em; line-height: 1.15; }
   .time { margin-top: 10px; font-size: 18px; font-weight: 600; color: var(--signal); }
   article + article .time { color: var(--ink-2); }
   .what { margin-top: 20px; max-width: var(--measure); font-size: 18px; line-height: 1.65; }

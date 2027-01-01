@@ -118,7 +118,7 @@ One family, **Familjen Grotesk** (400–700), self-hosted in `public/fonts/`. Hi
 A centred container (`--max-w` 1320px) with a fluid `--gutter`. Day sections are 96px top and bottom (64px on phones), separated by a 1px rule, alternating paper and white. Recurring patterns:
 
 - **Split**: heading left, body right.
-- **Ways** (`src/components/Ways.astro`): the two ways to work together, unequal on purpose, each under its picture. The part-time role is larger.
+- **Ways** (`src/components/Ways.astro`): the two ways to work together, unequal on purpose. On How I work each is under its picture; on the home page they are text only. The part-time role is larger.
 - **Stops**: each `.beat` on the home page is one stop of the model; the order matches `stops` in `src/model/stage.ts`. Text sits left on wide screens and at the bottom on narrow ones. The timeline along the foot goes to each place.
 - **Stills** (`src/components/Still.astro`, pictures in `src/assets/stills/` made by `npm run stills`): one per view, with room for text on the left, and a second one (`card`) in 3:2 with the subject in the middle. The first kind shows while the model loads and replaces it without WebGL or with reduced motion. Cards, lists, and the phone menu use the second kind.
 - **Studies**: three small models (tangle, fork, team) made for "When clients usually call".

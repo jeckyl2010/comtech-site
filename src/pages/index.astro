@@ -57,7 +57,7 @@ const { engagement, technologies } = about;
         <div class="container">
           {i === 0 ? (
             <Fragment>
-              <h1 class="display">A senior architect on your team, three to four days a week.</h1>
+              <h1 class="display">A senior architect on your team, three to four days a week</h1>
               <p class="lead">I'm <strong>Anders Hybertz</strong>, software architect and technical lead in Copenhagen. I take freelance roles in manufacturing, pharma, finance, and insurance.</p>
               <div class="actions">
                 <a class="btn btn-primary" href="/contact/">Write to me</a>
@@ -99,8 +99,7 @@ const { engagement, technologies } = about;
       <h2 id="h-me" class="huge">You work with me directly</h2>
       <p class="body">I design the system with your team and lead the technical delivery, from the first architecture decision to production. There are no account managers in between.</p>
       <dl>
-        <div><dt>Role</dt><dd>Lead architect or technical lead</dd></div>
-        <div><dt>Time</dt><dd>{engagement.time}</dd></div>
+        <div class="wide"><dt>Role</dt><dd>Lead architect or technical lead</dd></div>
         <div><dt>Based in</dt><dd>{engagement.based}</dd></div>
         <div><dt>Contract</dt><dd>{engagement.contract}</dd></div>
       </dl>
@@ -116,10 +115,10 @@ const { engagement, technologies } = about;
 
   <section class="section section-white" aria-labelledby="h-frame">
     <div class="container split">
-      <h2 id="h-frame" class="h2">Architecture decisions are the expensive ones to change.</h2>
+      <h2 id="h-frame" class="h2">What we decide together</h2>
       <div>
-        <p class="body">These decisions include system boundaries, integration, data ownership, and the choice of platform. They also include how you build, validate, and operate the solution. A good decision makes the system easy to change later. A bad decision makes each change more expensive.</p>
-        <p class="body">I make these decisions together with your team, for new and legacy systems. In regulated environments, traceability and documentation are part of the solution.</p>
+        <p class="body">I make the architecture decisions together with your team, for new and legacy systems. They include system boundaries, integration, data ownership, the choice of platform, and how you build, validate, and operate the solution.</p>
+        <p class="body">In regulated environments, traceability and documentation are part of the solution.</p>
         <h3 class="tech-title">What I work with</h3>
         <p class="tech">{technologies.join(', ')}</p>
       </div>
@@ -204,6 +203,7 @@ const { engagement, technologies } = about;
   .me .huge { font-size: clamp(42px, 5.4vw, 84px); }
   .me p { margin-top: 28px; color: #e6e6ff; }
   .me dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: 40px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.35); }
+  .me .wide { grid-column: 1 / -1; }
   .me dt { font-size: 15px; color: #dcdcff; }
   .me dd { font-size: 18px; font-weight: 600; line-height: 1.35; }
 
